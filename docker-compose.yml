@@ -1,0 +1,35 @@
+# =============================================================================
+# Timeline Viewer — Docker Compose (On-Prem / Development)
+# =============================================================================
+# Usage:
+#   Development: docker compose up
+#   Production:  docker compose -f docker-compose.yml up -d
+# =============================================================================
+
+services:
+  timeline-viewer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      - GITHUB_ENTERPRISE_URL=${GITHUB_ENTERPRISE_URL:-}
+      - AUDIT_LOG_DESTINATION=${AUDIT_LOG_DESTINATION:-stdout}
+      - RATE_LIMIT_RPM=${RATE_LIMIT_RPM:-60}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
